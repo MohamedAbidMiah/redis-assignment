@@ -3,9 +3,9 @@ kind: Service
 metadata:
   name: python-api
 spec:
+  type: ClusterIP
   selector:
     app: python-api
-  type: ClusterIP
   ports:
     - port: 80
       targetPort: 8000

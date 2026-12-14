@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: python-api
 spec:
-  replicas: {{ .Values.app.replicas }}
+  replicas: {{ .Values.fastapi.replicas }}
   selector:
     matchLabels:
       app: python-api
@@ -14,10 +14,10 @@ spec:
     spec:
       containers:
         - name: python-api
-          image: {{ .Values.app.image | quote }}
-          imagePullPolicy: {{ .Values.app.imagePullPolicy }}
+          image: {{ .Values.fastapi.image | quote }}
+          imagePullPolicy: Never
           ports:
-            - containerPort: {{ .Values.app.containerPort }}
+            - containerPort: {{ .Values.fastapi.port }}
           envFrom:
             - configMapRef:
                 name: redis-cm

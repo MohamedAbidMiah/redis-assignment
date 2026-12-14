@@ -1,0 +1,6 @@
+redis:
+  image: redis:7
+  host: redis
+  port: 6379
+  password: ""
+  storage: 1Gi

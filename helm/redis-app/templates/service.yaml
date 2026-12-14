@@ -7,5 +7,5 @@ spec:
   selector:
     app: python-api
   ports:
-    - port: {{ .Values.app.servicePort }}
-      targetPort: {{ .Values.app.containerPort }}
+    - port: {{ .Values.fastapi.servicePort }}
+      targetPort: {{ .Values.fastapi.port }}

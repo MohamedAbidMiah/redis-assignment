@@ -1,0 +1,61 @@
+name: CI Pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: ci-cluster
+
+      - name: Build Docker image
+        run: docker build -t python-api:1.0 .
+
+      - name: Load Docker image
+        run: kind load docker-image python-api:1.0 --name ci-cluster
+
+      - name: Validate Helm chart
+        run: helm lint ./helm/redis-app
+
+      - name: Deploy application
+        run: |
+          helm upgrade --install redis-app ./helm/redis-app \
+            --set redis.password=ci-test-password \
+            --set fastapi.replicas=1 \
+            --wait --timeout 5m
+
+      - name: Test application
+        run: |
+          kubectl port-forward service/python-api 8080:80 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+
+          curl --retry 10 --retry-connrefused --retry-delay 2 \
+            -fsS http://localhost:8080/
+
+          curl -fsS -X POST \
+            "http://localhost:8080/cache?key=ci&value=working"
+
+          curl -fsS \
+            "http://localhost:8080/cache?key=ci" \
+            | jq -e '.value == "working"'
+
+      - name: Debug on failure
+        if: failure()
+        run: |
+          kubectl get pods -A
+          kubectl get events -A
+          kubectl logs deployment/python-api || true
+          kubectl logs deployment/redis || true

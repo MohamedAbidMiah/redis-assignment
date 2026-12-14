@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: python-api
-          image: python-api:latest
+          image: python-api:1.0
           imagePullPolicy: Never
           ports:
             - containerPort: 8000
