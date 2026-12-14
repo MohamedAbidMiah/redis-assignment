@@ -2,32 +2,26 @@
 
 set -e
 
-echo "Starting Redis + FastAPI deployment..."
+cd "$(dirname "$0")/.."
 
-echo "Applying Redis ConfigMap..."
+echo "Deploying Kubernetes resources..."
+
 kubectl apply -f k8s/redis-configmap.yaml
-
-echo "Applying Redis Secret..."
 kubectl apply -f k8s/redis-secret.yaml
-
-echo "Applying Redis Deployment..."
-kubectl apply -f k8s/redis-deployments.yaml
-
-echo "Applying Redis Service..."
+kubectl apply -f k8s/redis-pvc.yaml
+kubectl apply -f k8s/redis-deployment.yaml
 kubectl apply -f k8s/redis-service.yaml
-
-echo "Applying FastAPI Deployment..."
 kubectl apply -f k8s/deployment.yaml
-
-echo "Applying FastAPI Service..."
 kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/ingress.yaml
 
-echo
-echo "Deployment complete."
-echo
-echo "Current Pods:"
+echo "Waiting for deployments..."
+
+kubectl rollout status deployment/redis
+kubectl rollout status deployment/python-api
+
+echo "Deployment complete!"
+
 kubectl get pods
-
-echo
-echo "Current Services:"
 kubectl get services
+kubectl get ingress

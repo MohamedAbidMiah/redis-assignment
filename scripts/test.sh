@@ -4,23 +4,19 @@ set -e
 
 BASE_URL="http://localhost/api"
 
-echo "Testing FastAPI through NGINX Ingress..."
-echo
+read -r -p "Enter key: " KEY
+read -r -p "Enter value: " VALUE
 
-echo "1. Testing root endpoint:"
-curl --fail --show-error "$BASE_URL/"
-echo
-echo
+echo "Storing value..."
 
-echo "2. Storing a value in Redis:"
-curl --fail --show-error \
-  -X POST "$BASE_URL/cache?key=name&value=John"
-echo
-echo
+curl -fsS -X POST -G "$BASE_URL/cache" \
+    --data-urlencode "key=$KEY" \
+    --data-urlencode "value=$VALUE"
 
-echo "3. Retrieving the value from Redis:"
-curl --fail --show-error "$BASE_URL/cache?key=name"
 echo
-echo
+echo "Retrieving value..."
 
-echo "All tests completed successfully."
+curl -fsS -G "$BASE_URL/cache" \
+    --data-urlencode "key=$KEY"
+
+echo
