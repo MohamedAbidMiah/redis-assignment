@@ -1,6 +1,15 @@
+fastapi:
+  replicas: 3
+  image: python-api:1.0
+  port: 8000
+  servicePort: 80
+
 redis:
   image: redis:7
   host: redis
   port: 6379
   password: ""
   storage: 1Gi
+
+ingress:
+  host: localhost
