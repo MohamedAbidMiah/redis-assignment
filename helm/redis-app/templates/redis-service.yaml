@@ -3,9 +3,10 @@ kind: Service
 metadata:
   name: redis
 spec:
+  type: ClusterIP
   selector:
     app: redis
   ports:
-    - port: {{ .Values.redis.port }}
+    - name: tcp-redis
+      port: {{ .Values.redis.port }}
       targetPort: {{ .Values.redis.port }}
-  type: ClusterIP
