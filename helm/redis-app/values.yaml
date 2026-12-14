@@ -1,5 +1,5 @@
 fastapi:
-  replicas: 3
+  replicas: 2
   image: python-api:1.0
   port: 8000
   servicePort: 80
