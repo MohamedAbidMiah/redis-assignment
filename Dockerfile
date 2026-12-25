@@ -1,21 +1,35 @@
+FROM python:3.11-slim AS builder
 
-# Use Python 3.11 as the base image
-FROM python:3.11-slim
-
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy the requirements file into the container
-COPY requirements.txt .
+COPY requirements.txt requirements-dev.txt ./
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir \
+    -r requirements.txt \
+    -r requirements-dev.txt
 
-# Copy the FastAPI application into the container
+COPY app.py test_api.py ./
+
+RUN python -m pytest -v
+
+RUN pip install --no-cache-dir \
+    --ignore-installed \
+    --prefix=/install \
+    -r requirements.txt
+
+
+FROM python:3.11-slim AS runner
+
+WORKDIR /app
+
+COPY --from=builder /install /usr/local
+
 COPY app.py .
 
-# Document the port used by the FastAPI application
+RUN useradd --uid 10000 --create-home appuser
+
+USER appuser
+
 EXPOSE 8000
 
-# Start the FastAPI application using Uvicorn
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
