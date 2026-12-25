@@ -24,6 +24,8 @@ WORKDIR /app
 
 COPY --from=builder /install /usr/local
 
+RUN python -m pip uninstall -y setuptools wheel
+
 COPY app.py .
 
 RUN useradd --uid 10000 --create-home appuser
