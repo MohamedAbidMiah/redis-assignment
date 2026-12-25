@@ -35,18 +35,19 @@ pipeline {
         }
 
         stage('Security Scan') {
-            steps {
-                sh '''
-                    docker run --rm \
-                        -v /var/run/docker.sock:/var/run/docker.sock \
-                        aquasec/trivy:latest image \
-                        --severity HIGH,CRITICAL \
-                        --ignore-unfixed \
-                        --exit-code 1 \
-                        "$ECR_REPO:$IMAGE_TAG"
-                '''
-            }
-        }
+    steps {
+        sh '''
+            docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v trivy-cache:/root/.cache/trivy \
+                aquasec/trivy:latest image \
+                --severity HIGH,CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                "$ECR_REPO:$IMAGE_TAG"
+        '''
+    }
+}
 
         stage('Push to ECR') {
             steps {
