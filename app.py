@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException, Request
 import os
 import redis
+from prometheus_fastapi_instrumentator import Instrumentator
 
 app = FastAPI()
+Instrumentator().instrument(app).expose(app)
 
 r = redis.Redis(
     host=os.getenv("REDIS_HOST", "redis"),
@@ -31,3 +33,23 @@ def get_value(key: str):
     if value is None:
         raise HTTPException(status_code=404, detail="Key not found")
     return {"key": key, "value": value}
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        r.ping()
+        return {"status": "ready"}
+    except redis.exceptions.RedisError:
+        raise HTTPException(
+            status_code=503,
+            detail="Redis unavailable"
+        )
+
+@app.get("/version")
+def version():
+    return {"version": "1.2.0"}

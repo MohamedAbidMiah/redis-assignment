@@ -1,0 +1,32 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: fastapi-virtualservice
+  namespace: gitops-test
+spec:
+  hosts:
+    - "istio.localhost"
+  gateways:
+    - fastapi-gateway
+  http:
+    - match:
+        - uri:
+            exact: /api
+      rewrite:
+        uri: /
+      route:
+        - destination:
+            host: python-api.gitops-test.svc.cluster.local
+            port:
+              number: 80
+
+    - match:
+        - uri:
+            prefix: /api/
+      rewrite:
+        uri: /
+      route:
+        - destination:
+            host: python-api.gitops-test.svc.cluster.local
+            port:
+              number: 80

@@ -4,6 +4,16 @@ metadata:
   name: python-api
 spec:
   replicas: {{ .Values.fastapi.replicas }}
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: {{ .Values.fastapi.strategy.maxSurge }}
+      maxUnavailable: {{ .Values.fastapi.strategy.maxUnavailable }}
+
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 120
+
   selector:
     matchLabels:
       app: python-api
@@ -11,11 +21,17 @@ spec:
     metadata:
       labels:
         app: python-api
+      {{- if .Values.fastapi.probes.enabled }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.fastapi.port | quote }}
+        prometheus.io/path: "/metrics"
+      {{- end }}
     spec:
       containers:
         - name: python-api
           image: {{ .Values.fastapi.image | quote }}
-          imagePullPolicy: Never
+          imagePullPolicy: {{ .Values.fastapi.imagePullPolicy }}
           ports:
             - containerPort: {{ .Values.fastapi.port }}
           envFrom:
@@ -23,3 +39,26 @@ spec:
                 name: redis-cm
             - secretRef:
                 name: redis-secret
+
+          {{- if .Values.fastapi.probes.enabled }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.fastapi.port }}
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.fastapi.port }}
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: {{ .Values.fastapi.port }}
+            periodSeconds: 5
+            failureThreshold: 3
+          {{- end }}

@@ -5,6 +5,9 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  {{- if .Values.redis.storageClass }}
+  storageClassName: {{ .Values.redis.storageClass | quote }}
+  {{- end }}
   resources:
     requests:
       storage: {{ .Values.redis.storage }}
