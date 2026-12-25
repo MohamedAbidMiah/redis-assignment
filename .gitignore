@@ -4,5 +4,9 @@ __pycache__/
 venv/
 .env
 .env.*
+*.tfvars
+!*.tfvars.example
+*.save
+kubectl
 k8s/redis-secret.yaml
 helm/redis-app/values-local.yaml

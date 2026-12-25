@@ -1,0 +1,19 @@
+aws_region   = "eu-west-2"
+project_name = "redis-fastapi"
+environment  = "dev"
+
+state_bucket_name = "redis-fastapi-dev-tfstate-123456789012-eu-west-2"
+
+cluster_version = "1.37"
+
+admin_principal_arn = "arn:aws:iam::123456789012:root"
+
+public_access_cidrs = [
+  "203.0.113.10/32"
+]
+
+instance_types = ["m7i-flex.large"]
+
+desired_size = 2
+min_size     = 1
+max_size     = 3
